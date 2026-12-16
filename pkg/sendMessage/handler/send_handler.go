@@ -176,6 +176,7 @@ func (s *sendHandler) SendMedia(ctx *gin.Context) {
 		}
 
 		mentionAll := ctx.PostForm("mentionAll") == "true"
+		gifPlayback := ctx.PostForm("gifPlayback") == "true"
 
 		var mentionedJID []string
 		// Accept multiple values (mentionedJid=x&mentionedJid=y) or a single
@@ -223,6 +224,7 @@ func (s *sendHandler) SendMedia(ctx *gin.Context) {
 			MentionAll:   mentionAll,
 			MentionedJID: mentionedJID,
 			Quoted:       quoted,
+			GifPlayback:  gifPlayback,
 		}
 
 		// Pass fileBytes to the send service

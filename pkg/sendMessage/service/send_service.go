@@ -117,6 +117,17 @@ type MediaStruct struct {
 	FormatJid       *bool        `json:"formatJid,omitempty"`
 	Quoted          QuotedStruct `json:"quoted"`
 	ForwardingScore *uint32      `json:"forwardingScore,omitempty"`
+	// GifPlayback marca um vídeo MP4 para o WhatsApp exibi-lo como GIF (loop automático, sem controles).
+	GifPlayback bool `json:"gifPlayback,omitempty"`
+}
+
+// gifPlaybackFlag devolve nil quando o GIF não foi pedido, para que vídeos comuns
+// continuem sendo enviados exatamente como antes.
+func gifPlaybackFlag(enabled bool) *bool {
+	if !enabled {
+		return nil
+	}
+	return proto.Bool(true)
 }
 
 type PollStruct struct {
@@ -1072,15 +1083,17 @@ func (s *sendService) sendMediaFileWithRetry(data *MediaStruct, fileData []byte,
 		case "video":
 			if isNewsletter {
 				media = &waE2E.Message{VideoMessage: &waE2E.VideoMessage{
-					Caption:    proto.String(data.Caption),
-					URL:        &uploaded.URL,
-					DirectPath: &uploaded.DirectPath,
-					Mimetype:   proto.String(mimeType),
-					FileSHA256: uploaded.FileSHA256,
-					FileLength: &uploaded.FileLength,
+					GifPlayback: gifPlaybackFlag(data.GifPlayback),
+					Caption:     proto.String(data.Caption),
+					URL:         &uploaded.URL,
+					DirectPath:  &uploaded.DirectPath,
+					Mimetype:    proto.String(mimeType),
+					FileSHA256:  uploaded.FileSHA256,
+					FileLength:  &uploaded.FileLength,
 				}}
 			} else {
 				media = &waE2E.Message{VideoMessage: &waE2E.VideoMessage{
+					GifPlayback:   gifPlaybackFlag(data.GifPlayback),
 					Caption:       proto.String(data.Caption),
 					URL:           proto.String(uploaded.URL),
 					DirectPath:    proto.String(uploaded.DirectPath),
@@ -1372,15 +1385,17 @@ func (s *sendService) sendMediaUrlWithRetry(data *MediaStruct, instance *instanc
 		case "video":
 			if isNewsletter {
 				media = &waE2E.Message{VideoMessage: &waE2E.VideoMessage{
-					Caption:    proto.String(data.Caption),
-					URL:        &uploaded.URL,
-					DirectPath: &uploaded.DirectPath,
-					Mimetype:   proto.String(mimeType),
-					FileSHA256: uploaded.FileSHA256,
-					FileLength: &uploaded.FileLength,
+					GifPlayback: gifPlaybackFlag(data.GifPlayback),
+					Caption:     proto.String(data.Caption),
+					URL:         &uploaded.URL,
+					DirectPath:  &uploaded.DirectPath,
+					Mimetype:    proto.String(mimeType),
+					FileSHA256:  uploaded.FileSHA256,
+					FileLength:  &uploaded.FileLength,
 				}}
 			} else {
 				media = &waE2E.Message{VideoMessage: &waE2E.VideoMessage{
+					GifPlayback:   gifPlaybackFlag(data.GifPlayback),
 					Caption:       proto.String(data.Caption),
 					URL:           proto.String(uploaded.URL),
 					DirectPath:    proto.String(uploaded.DirectPath),
